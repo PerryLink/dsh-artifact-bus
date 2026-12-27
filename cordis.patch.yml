@@ -1,0 +1,3 @@
+- insert:
+    - id: perrylink-artifact-bus
+      name: 'dsh-artifact-bus'
