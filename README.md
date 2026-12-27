@@ -1,5 +1,9 @@
 # dsh-artifact-bus
 
+[![npm version](https://img.shields.io/npm/v/dsh-artifact-bus?style=flat-square&labelColor=2B3245&color=CB3837)](https://www.npmjs.com/package/dsh-artifact-bus)
+[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-3366CC?style=flat-square&labelColor=2B3245)](LICENSE)
+[![dshfind downloads](https://dshfind.com/api/badge/PerryLink/dsh-artifact-bus?metric=downloads)](https://dshfind.com/plugins/PerryLink/dsh-artifact-bus?ref=badge)
+
 简体中文 | [English](README-en.md)
 
 **面向 DeepSeek Harness 的跨插件内容寻址大载荷总线：用 SHA-256 `artifactId` 与流式切片替代对话内联大文件，彻底防止万行表格或长文档撑爆上下文窗口。**
@@ -33,6 +37,11 @@ dsh --profile <name> --dump-config | Select-String 'perrylink-artifact-bus'
 > 把 `./output/monthly-detail.csv` 写入本地 artifact 总线，给我返回 artifactId 和 SHA-256 元数据，然后只读取前 20 行预览。
 
 卸载请执行 `dsh plugin --profile <name> remove dsh-artifact-bus`。
+
+
+### 从 DSH Desktop 市场安装
+
+所有 PerryLink 插件均可在 DSH Desktop 内置市场中浏览：**市场 → 来源 → 添加来源 → 粘贴** `https://perrylink-dsh-catalog.perrylink.workers.dev/catalog-source.json` **→ 选中**。安装仍需通过市场的 npm 身份校验与你的确认。
 
 ## 核心能力
 
@@ -74,7 +83,7 @@ dsh --profile <name> --dump-config | Select-String 'perrylink-artifact-bus'
 
 - **DeepSeek Harness**：`>=0.4.0-rc.1 <0.5.0-0`
 - **Node.js**：`>=24.9.0 <25`
-- **Peer Dependencies**：`@deepseek-ai/dsh-tools >=0.4.0-rc.1 <0.5.0-0`、`cordis ^4.0.0`
+- **Peer Dependencies**：`@deepseek-ai/dsh-tools >=0.4.0-rc.1 <0.5.0-0`、`@deepseek-ai/cordis >=4.0.5 <5.0.0`
 
 ## FAQ
 
