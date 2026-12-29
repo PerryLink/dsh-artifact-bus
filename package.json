@@ -1,6 +1,6 @@
 {
   "name": "dsh-artifact-bus",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Headless typed artifact handle bus for zero-rephrase cross-plugin handoff in DeepSeek Harness.",
   "type": "module",
   "main": "./lib/plugin/index.js",
@@ -79,5 +79,13 @@
     "@types/node": "^24.0.0",
     "typescript": "7.0.2"
   },
-  "author": "PerryLink"
+  "author": "PerryLink",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/PerryLink/dsh-artifact-bus.git"
+  },
+  "homepage": "https://github.com/PerryLink/dsh-artifact-bus#readme",
+  "bugs": {
+    "url": "https://github.com/PerryLink/dsh-artifact-bus/issues"
+  }
 }
