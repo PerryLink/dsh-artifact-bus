@@ -24,8 +24,8 @@ export async function apply(ctx: Context): Promise<void> {
     ? Number(process.env.DSH_ARTIFACT_BUS_MAX_TOTAL_BYTES)
     : undefined
 
-  const fiber = (ctx as { fiber?: { uid?: number | null; signal?: AbortSignal } }).fiber
-  if (fiber?.signal?.aborted || fiber?.uid === null) return
+  const fiber = (ctx as { fiber?: { isDisposed?: boolean; uid?: number | null; signal?: AbortSignal } }).fiber
+  if (fiber?.isDisposed || fiber?.signal?.aborted || fiber?.uid === null) return
 
   const bus = new ArtifactBusStore({
     baseDir,

@@ -85,9 +85,9 @@ function countLines(buffer: Buffer): number {
 }
 
 async function atomicWriteFile(targetPath: string, data: Buffer | string): Promise<void> {
-  await mkdir(path.dirname(targetPath), { recursive: true })
+  await mkdir(path.dirname(targetPath), { recursive: true, mode: 0o700 })
   const tmpPath = `${targetPath}.${process.pid}.${randomBytes(4).toString('hex')}.tmp`
-  await writeFile(tmpPath, data)
+  await writeFile(tmpPath, data, { mode: 0o600 })
   await rename(tmpPath, targetPath)
 }
 

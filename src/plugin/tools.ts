@@ -11,10 +11,7 @@ function text(value: string): { type: 'text'; text: string }[] {
 }
 
 function assertNotAborted(fiberSignal?: AbortSignal, execSignal?: AbortSignal): void {
-  const signals = [fiberSignal, execSignal].filter((s): s is AbortSignal => Boolean(s))
-  if (signals.length === 0) return
-  const merged = signals.length === 1 ? signals[0] : AbortSignal.any(signals)
-  if (merged.aborted) throw new Error('Operation cancelled')
+  if (fiberSignal?.aborted || execSignal?.aborted) throw new Error('Operation cancelled')
 }
 
 function formatError(err: unknown): Error {
@@ -37,7 +34,7 @@ export function createTools(deps: ArtifactToolDeps) {
     name: 'artifact_put',
     isConcurrencySafe: () => false,
     description:
-      'Store text, base64 payload, or a local file into the session-scoped artifact bus and return a compact artifact:// handle with SHA-256 integrity metadata. Re-storing identical bytes in the same session is idempotent.',
+      'Store text, base64 payload, or a local file into the session-scoped artifact bus and return a compact artifact:// handle with SHA-256 integrity metadata. Re-storing identical bytes in the same…',
     parameters: {
       session_id: { type: 'string', required: true, description: 'Logical session ID for ACL isolation' },
       mime_type: { type: 'string', required: true, description: 'MIME type (e.g. text/csv, application/json, application/pdf)' },

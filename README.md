@@ -9,7 +9,7 @@
 **面向 DeepSeek Harness 的跨插件内容寻址大载荷总线：用 SHA-256 `artifactId` 与流式切片替代对话内联大文件，彻底防止万行表格或长文档撑爆上下文窗口。**
 
 <!-- automd:compat -->
-DSH `>=0.4.0-rc.1 <0.5.0-0` · Node `>=24.9.0 <25 || >=26.13.1` · Apache-2.0 · Zero native deps
+DSH `>=0.4.0-rc.1 <0.5.0-0`（兼容 `0.4.1-alpha.1` PTC 默认模式） · Node `^24.22.3 || >=26.13.1` · Apache-2.0 · Zero native deps
 <!-- /automd:compat -->
 
 > **双轴隐私边界**：轴1 执行隔离：`Plugin Local-Only`（插件本身零外联，所有载荷均存放在本机目录）；轴2 端到端数据边界：`Egress: Unknown (Host-Managed)`（通过 `artifact_read_slice` 读出的摘要切片会进入宿主 LLM 上下文，取决于宿主机模型端点）。
@@ -81,8 +81,8 @@ dsh --profile <name> --dump-config | Select-String 'perrylink-artifact-bus'
 
 ## 兼容性
 
-- **DeepSeek Harness**：`>=0.4.0-rc.1 <0.5.0-0`
-- **Node.js**：`>=24.9.0 <25 || >=26.13.1`
+- **DeepSeek Harness**：`>=0.4.0-rc.1 <0.5.0-0`（兼容 `0.4.1-alpha.1` PTC 默认模式）
+- **Node.js**：`^24.22.3 || >=26.13.1`
 - **Peer Dependencies**：`@deepseek-ai/dsh-tools >=0.4.0-rc.1 <0.5.0-0`、`@deepseek-ai/cordis >=4.0.5 <5.0.0`
 
 ## FAQ
