@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "跨插件大载荷总线",
+    "description": "面向 DSH 的内容寻址大载荷总线：用 SHA-256 artifactId 与 <=8KB 流式切片替代对话内联大文件。",
+    "detail": "docs/MARKET-zh.md"
+  }
+}

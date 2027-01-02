@@ -1,102 +1,53 @@
+<div align="center">
+
 # dsh-artifact-bus
 
-[简体中文](README.md) | English
+**Headless SHA-256 content-addressed artifact handle bus for DSH: replaces inline large files with `artifactId` handles and bounded `<= 8 KB` slice reads for zero-rephrase cross-plugin handoff**
 
-> Headless typed artifact handle bus for zero-rephrase cross-plugin handoff in DeepSeek Harness (`perrylink-artifact-bus`).
+> Built for Digital Staff Hub (DSH) `0.4.x` · Node `^24.22.3 || >=26.13.1` · Cordis ID `perrylink-artifact-bus`
 
-<!-- automd:compat -->
-- **DSH Compatibility**: `>=0.4.0-rc.1 <0.5.0-0`
-- **Node.js**: `>=24.9.0 <25 || >=26.13.1`
-- **Data Flow**: Local-only (`~/.dsh/artifacts` or configured workspace), zero outbound network calls
-- **License**: Apache-2.0
-<!-- /automd:compat -->
+[简体中文](README.md) · **English** · [繁體中文](README-zh-TW.md) · [日本語](README-ja.md) · [한국어](README-ko.md) · [हिन्दी](README-hi.md) · [Español](README-es.md) · [Português](README-pt.md) · [Français](README-fr.md) · [Deutsch](README-de.md) · [Русский](README-ru.md)
 
-## Overview
+</div>
 
-`dsh-artifact-bus` eliminates context-window bloat and LLM rephrasing loss when chaining multiple DeepSeek Harness plugins. Instead of pasting megabytes of CSV rows, parsed invoice arrays, or JSON payloads into chat turns, producer plugins write strongly typed artifacts to a local content-addressed store and pass compact `artifact://<id>` handles to downstream consumers.
+## Key Features
+
+- **SHA-256 content addressing & atomic writes**: `artifact_put` persists payloads via `.tmp` + atomic `rename` with automatic byte-level deduplication.
+- **Bounded paginated slice reads**: `artifact_read_slice` streams slices by line or byte offset with a hard `<= 8 KB` cap per call to protect the context window.
+- **Cross-plugin service contract**: Exposes `ctx.provide('perrylinkArtifactBus', service)` and `./contract` for decoupled handoff across plugins.
+- **TTL & quota garbage collection**: `artifact_gc` reclaims expired or over-quota artifacts with dry-run preview support.
 
 ## Quick Start
 
-Install the plugin in DeepSeek Harness:
+Install the plugin into your DSH profile:
 
 ```bash
-dsh plugin add dsh-artifact-bus
+dsh plugin --profile <name> add dsh-artifact-bus
 ```
 
-Or enable it via `cordis.patch.yml`:
+In a DSH session, write a large file with `artifact_put` to obtain an `artifactId`, then inspect metadata via `artifact_get_meta`, stream previews via `artifact_read_slice`, or clean up with `artifact_gc`.
 
-```yaml
-plugins:
-  perrylink-artifact-bus:
-    baseDir: ~/.dsh/artifacts
-    defaultTtlHours: 72
-    maxInlineBytes: 65536
-```
+## Tool Reference
 
-**First prompt to try**:
-
-> Store the parsed expense JSON as a typed artifact handle and return only the schema summary and first 5 rows so the next plugin can consume it directly.
-
-## Core Capabilities
-
-- **Content-Addressed Typed Handles**: Assigns SHA-256 checksums, MIME/schema tags, row counts, and TTL metadata to every stored artifact.
-- **Paginated Slice Reads**: Streams bounded byte or row slices (`artifact_read_slice`) without flooding the model context window.
-- **Cross-Plugin Service Injection**: Exposes `perrylinkArtifactBus` on the Cordis context so sibling plugins can read/write artifacts in-process.
-- **Deterministic Garbage Collection**: Purges expired or orphaned artifacts via `artifact_gc` with dry-run previews before deletion.
-
-## How It Works
-
-1. A producer plugin or agent calls `artifact_put` with structured JSON, CSV, Markdown, or binary metadata.
-2. `dsh-artifact-bus` writes the payload atomically under `baseDir`, records its SHA-256 digest and TTL in the index, and returns a compact handle (`artifact://<id>`).
-3. Downstream plugins inspect headers via `artifact_get_meta` or read bounded chunks via `artifact_read_slice`.
-4. Periodic or manual `artifact_gc` calls reclaim expired handles safely.
-
-## Tools
-
-| Tool | Purpose | Side Effects |
-| --- | --- | --- |
-| `artifact_put` | Store a typed payload and return a compact `artifact://<id>` handle with SHA-256 digest and TTL | Writes local artifact file |
-| `artifact_get_meta` | Inspect artifact schema, size, checksum, creation time, and expiration without loading payload | Read-only |
-| `artifact_read_slice` | Read a bounded offset/limit slice (lines, rows, or bytes) from an existing artifact | Read-only |
-| `artifact_gc` | Preview (`dryRun: true`) or purge expired/orphaned artifacts | Deletes expired local files when confirmed |
+| Tool | Boundary | Description |
+| :--- | :--- | :--- |
+| `artifact_put` | R1 local write | Atomically writes text or local files to the bus and returns `artifactId` + SHA-256 metadata |
+| `artifact_get_meta` | R0 local read-only | Queries size, MIME type, hash, TTL, and tags for a given `artifactId` |
+| `artifact_read_slice` | R0 local read-only | Reads bounded payload slices by line or byte offset (`<= 8 KB` per call) |
+| `artifact_gc` | R1 local write | Reclaims expired or over-quota artifacts (supports dry-run preview) |
 
 ## Configuration
 
-| Option | Type | Default | Description |
-| --- | --- | --- | --- |
-| `baseDir` | `string` | `~/.dsh/artifacts` | Root directory for stored artifacts and index |
-| `defaultTtlHours` | `number` | `72` | Default retention window in hours |
-| `maxInlineBytes` | `number` | `65536` | Upper bound for inline preview slices |
+This plugin requires zero configuration (`cordis.patch.yml` registers `perrylink-artifact-bus` with no required keys), zero API keys, and zero external credentials.
 
-## Security & Privacy Boundaries
+## Security & Isolation
 
-- **Network Boundary**: Strictly local-only; makes zero outbound HTTP requests.
-- **Path Traversal Guard**: Resolves all artifact IDs against a strict slug/hash allowlist inside `baseDir`.
-- **No Secret Leakage**: Never logs raw payload bodies in error messages; sensitive artifacts can be scoped with short TTLs and purged via `artifact_gc`.
+- **Execution isolation (`Plugin Local-Only`)**: Zero outbound network requests and zero native dependencies; all payloads stay on disk locally.
+- **End-to-end data boundary (`Egress: Unknown (Host-Managed)`)**: Slices returned by `artifact_read_slice` enter the host LLM context according to the host model endpoint.
+- **Intermediate storage scope**: Designed for session and pipeline intermediates; export long-term archives to permanent directories.
 
-## Compatibility
+## Documentation & License
 
-Tested against DeepSeek Harness `0.4.0-rc.1`, `@deepseek-ai/cordis` `4.2.x`, and Node.js `24.9+`.
-
-## FAQ
-
-**Does `dsh-artifact-bus` require a database?**
-No. It uses atomic local filesystem writes with a lightweight JSON metadata index.
-
-**Can other PerryLink plugins use it automatically?**
-Yes. Plugins such as `dsh-expense-pack`, `dsh-ecom-recon`, `dsh-bi-canvas`, and `dsh-cv-screen` can pass handles through `perrylinkArtifactBus` when installed alongside it.
-
-## Ecosystem
-
-Part of the **PerryLink DSH Plugin Ecosystem** (`perrylink` on GitHub & npm). Pairs naturally with `dsh-hitl-form` for approval gates and data-heavy plugins like `dsh-ecom-recon`, `dsh-bill-audit`, and `dsh-bi-canvas`.
-
-## Development & License
-
-```bash
-pnpm install
-pnpm run check
-```
-
-Licensed under the **Apache-2.0** License.
-
-<!-- automd:footer -->
+- Market copy: [docs/MARKET-en.md](docs/MARKET-en.md) · [docs/MARKET-zh.md](docs/MARKET-zh.md)
+- Screenshot storyboard: [docs/SCREENSHOT-STORYBOARD.md](docs/SCREENSHOT-STORYBOARD.md)
+- License: [LICENSE](LICENSE)

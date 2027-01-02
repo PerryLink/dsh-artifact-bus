@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Typed Artifact Bus",
+    "description": "Headless SHA-256 content-addressed artifact bus with bounded <=8KB slice reads for zero-rephrase cross-plugin handoff in DSH.",
+    "detail": "docs/MARKET-en.md"
+  }
+}
